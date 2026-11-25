@@ -506,7 +506,7 @@ export default function StaffAttendancePage() {
                     </td>
                     <td className="sticky left-16 z-10 bg-background px-3 py-1 font-medium whitespace-nowrap">
                       <Link
-                        href={`/dashboard/school/attendance/staff/${id}?year=${year}&month=${month}`}
+                        href={`/dashboard/school/attendance/staff/${id}?from=${dateKey(year, month, 1)}&to=${dateKey(year, month, new Date(year, month, 0).getDate())}`}
                         title={`View ${str(s.name)}'s monthly punches`}
                         className="rounded-sm underline-offset-4 hover:text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >

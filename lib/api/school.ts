@@ -427,11 +427,10 @@ export const attendanceApi = {
       holidays: string[];
       staff: Array<Record<string, unknown>>;
     }>(`/attendance/staff/month?year=${year}&month=${month}`),
-  staffDetail: (staffId: string, year: number, month: number) =>
+  staffRange: (staffId: string, from: string, to: string) =>
     apiFetch<{
-      year: number;
-      month: number;
-      daysInMonth: number;
+      from: string;
+      to: string;
       holidays: string[];
       workStartTime: string;
       workEndTime: string;
@@ -462,7 +461,7 @@ export const attendanceApi = {
         notes: string | null;
       }>;
     }>(
-      `/attendance/staff/${encodeURIComponent(staffId)}/month?year=${year}&month=${month}`,
+      `/attendance/staff/${encodeURIComponent(staffId)}/range?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
     ),
   saveStaffDay: (body: {
     staffProfileId: string;
