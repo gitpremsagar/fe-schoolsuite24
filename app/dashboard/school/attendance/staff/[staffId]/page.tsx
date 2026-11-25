@@ -112,7 +112,10 @@ function fmtDuration(from: string | null, to: string | null): string {
   const start = new Date(from).getTime();
   const end = new Date(to).getTime();
   if (Number.isNaN(start) || Number.isNaN(end) || end < start) return "";
-  const totalMinutes = Math.round((end - start) / 60000);
+  return fmtMinutes(Math.round((end - start) / 60000));
+}
+
+function fmtMinutes(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   if (hours === 0) return `${minutes}m`;
@@ -143,11 +146,20 @@ function rowFlags(
 ) {
   const inMinutes = minutesOfDay(row.punchInAt);
   const outMinutes = minutesOfDay(row.punchOutAt);
-  const late =
-    inMinutes != null && workStart != null && inMinutes > workStart;
-  const earlyOut =
-    outMinutes != null && workEnd != null && outMinutes < workEnd;
-  return { late, earlyOut };
+  const lateMinutes =
+    inMinutes != null && workStart != null && inMinutes > workStart
+      ? inMinutes - workStart
+      : 0;
+  const earlyMinutes =
+    outMinutes != null && workEnd != null && outMinutes < workEnd
+      ? workEnd - outMinutes
+      : 0;
+  return {
+    late: lateMinutes > 0,
+    earlyOut: earlyMinutes > 0,
+    lateMinutes,
+    earlyMinutes,
+  };
 }
 
 export default function StaffAttendanceDetailPage() {
@@ -511,10 +523,10 @@ function StaffAttendanceDetailContent() {
       {data ? (
         <p className="text-sm text-muted-foreground">
           {dateLabel(data.from)} – {dateLabel(data.to)} · Work window{" "}
-          {data.workStartTime}–{data.workEndTime}. Punch-in after{" "}
-          {data.workStartTime} or punch-out before {data.workEndTime} is shown
-          in red. Click Edit on a row to punch in, punch out, mark absent, or
-          clear.
+          {data.workStartTime}–{data.workEndTime}. Punch-ins after{" "}
+          {data.workStartTime} or punch-outs before {data.workEndTime} show
+          the late/early duration in red. Click Edit on a row to punch in,
+          punch out, mark absent, or clear.
         </p>
       ) : null}
 
@@ -566,7 +578,11 @@ function StaffAttendanceDetailContent() {
             </thead>
             <tbody>
               {data.days.map((row) => {
-                const { late, earlyOut } = rowFlags(row, workStart, workEnd);
+                const { lateMinutes, earlyMinutes } = rowFlags(
+                  row,
+                  workStart,
+                  workEnd,
+                );
                 const holiday = row.isHoliday;
                 const today = isToday(row.date);
                 return (
@@ -592,13 +608,11 @@ function StaffAttendanceDetailContent() {
                     </td>
                     <td className="px-3 py-2">
                       {row.punchInAt ? (
-                        <span
-                          className={cn(late && "font-semibold text-red-600")}
-                        >
+                        <span>
                           {fmtTime(row.punchInAt)}
-                          {late ? (
-                            <span className="ml-1 text-xs font-medium">
-                              Late
+                          {lateMinutes > 0 ? (
+                            <span className="ml-1 text-xs font-medium text-red-600">
+                              +{fmtMinutes(lateMinutes)} late
                             </span>
                           ) : null}
                         </span>
@@ -608,15 +622,11 @@ function StaffAttendanceDetailContent() {
                     </td>
                     <td className="px-3 py-2">
                       {row.punchOutAt ? (
-                        <span
-                          className={cn(
-                            earlyOut && "font-semibold text-red-600",
-                          )}
-                        >
+                        <span>
                           {fmtTime(row.punchOutAt)}
-                          {earlyOut ? (
-                            <span className="ml-1 text-xs font-medium">
-                              Early
+                          {earlyMinutes > 0 ? (
+                            <span className="ml-1 text-xs font-medium text-red-600">
+                              −{fmtMinutes(earlyMinutes)} early
                             </span>
                           ) : null}
                         </span>
