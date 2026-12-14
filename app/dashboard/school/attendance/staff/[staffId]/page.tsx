@@ -404,6 +404,13 @@ function StaffAttendanceDetailContent() {
       setEditError("Punch-out must be after punch-in.");
       return;
     }
+    if (
+      new Date(punchOutAt).getTime() - new Date(existingIn).getTime() <
+      5 * 60 * 1000
+    ) {
+      setEditError("Punch-out must be at least 5 minutes after punch-in.");
+      return;
+    }
     await persistDay(
       {
         staffProfileId: staffId,

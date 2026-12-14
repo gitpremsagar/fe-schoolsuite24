@@ -40,6 +40,7 @@ export function PunchCard({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   const load = useCallback(async () => {
     setError("");
@@ -56,6 +57,11 @@ export function PunchCard({
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   async function doPunchIn() {
     setBusy(true);
@@ -86,6 +92,12 @@ export function PunchCard({
   const att = obj(attendance);
   const hasPunchedIn = Boolean(att.punchInAt);
   const hasPunchedOut = Boolean(att.punchOutAt);
+  const punchInMs = hasPunchedIn ? new Date(str(att.punchInAt)).getTime() : NaN;
+  const waitMs =
+    hasPunchedIn && !hasPunchedOut && Number.isFinite(punchInMs)
+      ? Math.max(0, 5 * 60 * 1000 - (now - punchInMs))
+      : 0;
+  const canPunchOut = hasPunchedIn && !hasPunchedOut && waitMs === 0;
 
   return (
     <Card className="max-w-md">
@@ -144,7 +156,7 @@ export function PunchCard({
                   <Button
                     variant="outline"
                     onClick={doPunchOut}
-                    disabled={busy || hasPunchedOut}
+                    disabled={busy || !canPunchOut}
                   >
                     Punch out
                   </Button>
@@ -160,13 +172,18 @@ export function PunchCard({
                   <Button
                     variant="outline"
                     onClick={doPunchOut}
-                    disabled={busy || !hasPunchedIn || hasPunchedOut}
+                    disabled={busy || !canPunchOut}
                   >
                     Punch out
                   </Button>
                 </>
               )}
             </div>
+            {waitMs > 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Punch out is available 5 minutes after punch in.
+              </p>
+            ) : null}
           </>
         )}
       </CardContent>
