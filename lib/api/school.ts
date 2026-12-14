@@ -224,6 +224,21 @@ export const schoolApi = {
         body: { password },
       }),
     me: () => apiFetch<{ staff: Record<string, unknown> }>("/staff/me"),
+    idCards: () =>
+      apiFetch<{
+        school: { name: string; logoUrl: string | null };
+        cards: Array<Record<string, unknown>>;
+      }>("/staff/id-cards"),
+    idCard: (id: string) =>
+      apiFetch<{
+        school: { name: string; logoUrl: string | null };
+        card: Record<string, unknown>;
+      }>(`/staff/${id}/id-card`),
+    rotateIdCard: (id: string) =>
+      apiFetch<{ card: Record<string, unknown> }>(
+        `/staff/${id}/id-card/rotate`,
+        { method: "POST" },
+      ),
   },
   billing: {
     summary: () => apiFetch<Record<string, unknown>>("/billing/summary"),

@@ -444,7 +444,13 @@ export default function StaffAttendancePage() {
             Next
           </Button>
         </div>
-        <div className="ml-auto">
+        <div className="ml-auto flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/school/staff/id-cards">
+              <QrCode className="mr-1 h-4 w-4" />
+              Staff ID cards
+            </Link>
+          </Button>
           <Button variant="outline" asChild>
             <Link href="/dashboard/school/attendance/staff/qr">
               <QrCode className="mr-1 h-4 w-4" />

@@ -264,13 +264,18 @@ export default function StaffPage() {
               Create teachers and employees for your school.
             </p>
           </div>
-          <Button
-            type="button"
-            variant={showForm ? "outline" : "default"}
-            onClick={() => setShowForm((v) => !v)}
-          >
-            {showForm ? "Cancel" : "Add staff"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" asChild>
+              <Link href="/dashboard/school/staff/id-cards">Print ID cards</Link>
+            </Button>
+            <Button
+              type="button"
+              variant={showForm ? "outline" : "default"}
+              onClick={() => setShowForm((v) => !v)}
+            >
+              {showForm ? "Cancel" : "Add staff"}
+            </Button>
+          </div>
         </div>
 
         {error ? <p className="text-sm text-destructive">{error}</p> : null}

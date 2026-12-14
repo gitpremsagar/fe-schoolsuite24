@@ -186,6 +186,11 @@ export default function StaffDetailPage() {
                     Edit
                   </Link>
                 </Button>
+                <Button type="button" variant="outline" asChild>
+                  <Link href={`/dashboard/school/staff/id-cards?staffId=${staffId}`}>
+                    Print ID card
+                  </Link>
+                </Button>
                 {!isAdminAccount ? (
                   <>
                     <Button
