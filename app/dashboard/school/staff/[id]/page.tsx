@@ -74,6 +74,7 @@ export default function StaffDetailPage() {
   const [purgeOpen, setPurgeOpen] = useState(false);
   const [adminPassword, setAdminPassword] = useState("");
   const [purging, setPurging] = useState(false);
+  const [scanAccessSaving, setScanAccessSaving] = useState(false);
 
   const handleErr = useCallback(
     (err: unknown, fallback: string) => {
@@ -156,6 +157,27 @@ export default function StaffDetailPage() {
     staff?.isCurrentlyWorking === undefined
       ? true
       : Boolean(staff?.isCurrentlyWorking);
+  async function onToggleScanAccess() {
+    if (!staffId || !staff) return;
+    const next = staff.canScanStaffIdCards !== true;
+    setScanAccessSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const res = await schoolApi.staff.setIdCardScanAccess(staffId, next);
+      setStaff(res.staff);
+      setMessage(
+        next
+          ? "This staff member can now scan ID cards after they punch in."
+          : "ID card scanning access removed.",
+      );
+    } catch (err) {
+      handleErr(err, "Failed to update ID card scanning access");
+    } finally {
+      setScanAccessSaving(false);
+    }
+  }
+
   const isAdminAccount =
     str(staff?.staffType) === "ADMIN" ||
     str(user.role) === "ADMIN" ||
@@ -275,6 +297,41 @@ export default function StaffDetailPage() {
                   label="Punch-out time"
                   value={str(staff.expectedPunchOutTime)}
                 />
+                <DetailItem
+                  label="ID card scanning"
+                  value={
+                    staff.canScanStaffIdCards === true
+                      ? "Allowed after punch in"
+                      : "Not allowed"
+                  }
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>ID card scanning</CardTitle>
+                <CardDescription>
+                  Delegated staff can scan other staff ID cards to punch them in
+                  or out, but only after they have punched in themselves and
+                  have not punched out.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  type="button"
+                  variant={
+                    staff.canScanStaffIdCards === true ? "outline" : "default"
+                  }
+                  disabled={scanAccessSaving}
+                  onClick={() => void onToggleScanAccess()}
+                >
+                  {scanAccessSaving
+                    ? "Saving..."
+                    : staff.canScanStaffIdCards === true
+                      ? "Remove scan access"
+                      : "Allow ID-card scanning"}
+                </Button>
               </CardContent>
             </Card>
 

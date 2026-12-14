@@ -239,6 +239,11 @@ export const schoolApi = {
         `/staff/${id}/id-card/rotate`,
         { method: "POST" },
       ),
+    setIdCardScanAccess: (id: string, canScanStaffIdCards: boolean) =>
+      apiFetch<{ staff: Record<string, unknown> }>(
+        `/staff/${id}/id-card-scan`,
+        { method: "PATCH", body: { canScanStaffIdCards } },
+      ),
   },
   billing: {
     summary: () => apiFetch<Record<string, unknown>>("/billing/summary"),
@@ -500,4 +505,13 @@ export const attendanceApi = {
       "/attendance/staff/qr/rotate",
       { method: "POST" },
     ),
+  idCardPunch: (token: string) =>
+    apiFetch<{
+      action: "PUNCH_IN" | "PUNCH_OUT";
+      attendance: Record<string, unknown>;
+      staff: Record<string, unknown>;
+    }>("/attendance/staff/id-card-punch", {
+      method: "POST",
+      body: { token },
+    }),
 };

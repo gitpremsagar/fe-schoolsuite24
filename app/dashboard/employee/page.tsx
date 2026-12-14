@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { PunchCard } from "@/components/attendance/punch-card";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -90,6 +92,23 @@ export default function EmployeeOverviewPage() {
         </Card>
 
         <PunchCard />
+
+        {staff?.canScanStaffIdCards === true ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Scan staff ID cards</CardTitle>
+              <CardDescription>
+                Punch in first, then scan another staff member&apos;s ID card to
+                punch them in or out.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild>
+                <Link href="/dashboard/employee/id-card-scan">Open scanner</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : null}
       </div>
     </DashboardShell>
   );

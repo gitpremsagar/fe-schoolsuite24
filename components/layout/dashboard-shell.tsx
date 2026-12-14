@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
+import { schoolApi } from "@/lib/api/school";
 import { dashboardPathForRole, type UserRole } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -81,6 +82,7 @@ export function DashboardShell({
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const [canScanStaffIdCards, setCanScanStaffIdCards] = useState(false);
 
   useEffect(() => {
     if (loading) return;
@@ -92,6 +94,26 @@ export function DashboardShell({
       router.replace(dashboardPathForRole(user.role));
     }
   }, [user, loading, router, allowedRoles]);
+
+  useEffect(() => {
+    if (!user || user.role !== "EMPLOYEE") {
+      setCanScanStaffIdCards(false);
+      return;
+    }
+    let active = true;
+    schoolApi.staff
+      .me()
+      .then((res) => {
+        if (!active) return;
+        setCanScanStaffIdCards(res.staff?.canScanStaffIdCards === true);
+      })
+      .catch(() => {
+        if (active) setCanScanStaffIdCards(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   if (loading) {
     return (
@@ -117,7 +139,12 @@ export function DashboardShell({
     );
   }
 
-  const nav = navForRole(user.role);
+  const nav = [
+    ...navForRole(user.role),
+    ...(user.role === "EMPLOYEE" && canScanStaffIdCards
+      ? [{ href: "/dashboard/employee/id-card-scan", label: "Scan ID card" }]
+      : []),
+  ];
 
   return (
     <div className="min-h-screen bg-muted/30">
