@@ -155,7 +155,7 @@ export default function StudentsPage() {
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [filterClassId, setFilterClassId] = useState(ALL_CLASSES);
   const [nameQuery, setNameQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState<StatusFilter>("all");
+  const [filterStatus, setFilterStatus] = useState<StatusFilter>("studying");
   const [detailStudentId, setDetailStudentId] = useState<string | null>(null);
   const [editStudentId, setEditStudentId] = useState<string | null>(null);
   const [attendanceTarget, setAttendanceTarget] = useState<{

@@ -67,6 +67,12 @@ type NoticeMode = "single" | "selected" | "bulk";
 
 const ALL_CLASSES = "__all__";
 
+type StatusFilter = "all" | "studying" | "left";
+
+function isStudying(s: Row): boolean {
+  return s.isCurrentlyStudying !== false;
+}
+
 function getMonthCell(
   student: Row,
   monthKey: string,
@@ -493,6 +499,7 @@ function FeesPageContent() {
   const [filterClassId, setFilterClassId] = useState(
     initialClassId || ALL_CLASSES,
   );
+  const [filterStatus, setFilterStatus] = useState<StatusFilter>("studying");
   const [nameQuery, setNameQuery] = useState(initialQ);
   const [focusStudentId, setFocusStudentId] = useState(initialStudent);
   const [months, setMonths] = useState<MonthCol[]>([]);
@@ -602,10 +609,13 @@ function FeesPageContent() {
       if (filterClassId !== ALL_CLASSES && str(s.classId) !== filterClassId) {
         return false;
       }
+      if (filterStatus !== "all" && isStudying(s) !== (filterStatus === "studying")) {
+        return false;
+      }
       if (!q) return true;
       return str(s.name).toLowerCase().includes(q);
     });
-  }, [students, filterClassId, nameQuery, focusStudentId]);
+  }, [students, filterClassId, filterStatus, nameQuery, focusStudentId]);
 
   const visibleSelectedIds = useMemo(() => {
     const visible = new Set(
@@ -1201,6 +1211,22 @@ function FeesPageContent() {
             </SelectContent>
           </Select>
           <Select
+            value={filterStatus}
+            onValueChange={(v) => {
+              setFocusStudentId("");
+              setFilterStatus(v as StatusFilter);
+            }}
+          >
+            <SelectTrigger className="w-44" aria-label="Status">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="studying">Currently studying</SelectItem>
+              <SelectItem value="left">Left school</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
             value={filterYearId}
             onValueChange={(v) => {
               setFocusStudentId("");
@@ -1246,7 +1272,7 @@ function FeesPageContent() {
             </p>
           ) : filteredStudents.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No students match the current search or class filter.
+              No students match the current search, class, or status filter.
             </p>
           ) : (
             <div className="space-y-6">
@@ -1709,7 +1735,7 @@ function FeesPageContent() {
                   <h2 className="text-lg font-semibold">Collection by date</h2>
                   <p className="text-sm text-muted-foreground">
                     Daily total of payments received in the selected month,
-                    using the current class and search filters.
+                    using the current class, status, and search filters.
                   </p>
                 </div>
                 <Select

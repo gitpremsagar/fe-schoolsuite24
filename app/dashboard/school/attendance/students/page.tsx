@@ -23,6 +23,12 @@ type Row = Record<string, unknown>;
 
 const ALL_CLASSES = "__all__";
 
+type StatusFilter = "all" | "studying" | "left";
+
+function isStudying(s: Row): boolean {
+  return s.isCurrentlyStudying !== false;
+}
+
 function str(v: unknown): string {
   return v == null ? "" : String(v);
 }
@@ -75,6 +81,7 @@ function StudentAttendancePageContent() {
   const initial = currentYearMonth();
   const [classes, setClasses] = useState<Row[]>([]);
   const [classId, setClassId] = useState(initialClassId || ALL_CLASSES);
+  const [filterStatus, setFilterStatus] = useState<StatusFilter>("studying");
   const [nameQuery, setNameQuery] = useState(initialQ);
   const [focusStudentId, setFocusStudentId] = useState(initialStudent);
   const [year, setYear] = useState(initial.year);
@@ -174,9 +181,14 @@ function StudentAttendancePageContent() {
       );
     }
     const q = nameQuery.trim().toLowerCase();
-    if (!q) return students;
-    return students.filter((s) => str(s.name).toLowerCase().includes(q));
-  }, [students, nameQuery, focusStudentId]);
+    return students.filter((s) => {
+      if (filterStatus !== "all" && isStudying(s) !== (filterStatus === "studying")) {
+        return false;
+      }
+      if (!q) return true;
+      return str(s.name).toLowerCase().includes(q);
+    });
+  }, [students, filterStatus, nameQuery, focusStudentId]);
 
   function isHolidayDay(day: number) {
     const key = dateKey(year, month, day);
@@ -273,6 +285,25 @@ function StudentAttendancePageContent() {
             </SelectContent>
           </Select>
         </div>
+        <div className="space-y-1">
+          <Label>Status</Label>
+          <Select
+            value={filterStatus}
+            onValueChange={(v) => {
+              setFocusStudentId("");
+              setFilterStatus(v as StatusFilter);
+            }}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="studying">Currently studying</SelectItem>
+              <SelectItem value="left">Left school</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         <div className="min-w-[14rem] flex-1 space-y-1 sm:max-w-xs">
           <Label htmlFor="attendance-student-search">Search student</Label>
           <Input
@@ -349,7 +380,7 @@ function StudentAttendancePageContent() {
         </p>
       ) : filteredStudents.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No students match the current search.
+          No students match the current search or status filter.
         </p>
       ) : (
         <div className="max-h-[calc(100dvh-14rem)] overflow-auto rounded-xl border">
