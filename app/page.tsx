@@ -19,6 +19,16 @@ const features = [
       "Mark students present or absent, and track staff punch-in / punch-out times.",
   },
   {
+    title: "Parent & student app",
+    description:
+      "Parents get fees, attendance, results, homework and notices on their phone, with push alerts. No app store needed.",
+  },
+  {
+    title: "Fees, report cards & certificates",
+    description:
+      "Printable receipts, due reminders, report cards, ID cards, bonafide and transfer certificates.",
+  },
+  {
     title: "Per-student billing",
     description:
       "Start with a free 30-day trial. After that, pay based on enrolled students.",
@@ -84,7 +94,7 @@ export default function HomePage() {
         </section>
 
         <section className="border-y bg-muted/30">
-          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-12 md:grid-cols-3">
+          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-12 md:grid-cols-2 lg:grid-cols-4">
             {features.map((feature) => (
               <Card key={feature.title}>
                 <CardHeader>
@@ -136,6 +146,23 @@ export default function HomePage() {
           </div>
         </section>
       </main>
+
+      <footer className="border-t">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground">
+          <span>© School Suite</span>
+          <span className="flex gap-4">
+            <Link href="/privacy" className="underline">
+              Privacy
+            </Link>
+            <Link href="/terms" className="underline">
+              Terms
+            </Link>
+            <Link href="/data-deletion" className="underline">
+              Data deletion
+            </Link>
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

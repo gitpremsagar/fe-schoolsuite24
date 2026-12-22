@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PermissionPicker } from "@/components/staff/permission-picker";
 import { schoolApi } from "@/lib/api/school";
 import { errorMessage, isSubscriptionInactive } from "@/lib/api/subscription";
 
@@ -51,6 +52,8 @@ export default function EditStaffPage() {
   const [saving, setSaving] = useState(false);
   const [isAdminAccount, setIsAdminAccount] = useState(false);
   const [adminPassword, setAdminPassword] = useState("");
+  const [permissions, setPermissions] = useState<string[]>([]);
+  const [canEditPermissions, setCanEditPermissions] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -98,6 +101,14 @@ export default function EditStaffPage() {
               str(school.ownerId) === str(user.id)),
         );
         setAdminPassword("");
+        const perms = Array.isArray(user.permissions) ? (user.permissions as string[]) : [];
+        setPermissions(perms);
+        // Only sub-admins (non-empty list) can be edited; owners/full admins always have everything.
+        setCanEditPermissions(
+          str(user.role) === "ADMIN" &&
+            perms.length > 0 &&
+            str(school.ownerId) !== str(user.id),
+        );
         setForm({
           name: str(user.name),
           email: str(user.email),
@@ -161,6 +172,14 @@ export default function EditStaffPage() {
       }
       if (isAdminAccount) {
         body.adminPassword = adminPassword;
+      }
+      if (canEditPermissions) {
+        if (permissions.length === 0) {
+          setError("Select at least one permission.");
+          setSaving(false);
+          return;
+        }
+        body.permissions = permissions;
       }
       await schoolApi.staff.update(staffId, body);
       setMessage("Staff updated.");
@@ -370,6 +389,12 @@ export default function EditStaffPage() {
                     }
                   />
                 </div>
+                {canEditPermissions ? (
+                  <div className="space-y-1 md:col-span-2">
+                    <Label>Permissions</Label>
+                    <PermissionPicker value={permissions} onChange={setPermissions} />
+                  </div>
+                ) : null}
                 {isAdminAccount ? (
                   <div className="space-y-1 md:col-span-2">
                     <Label>

@@ -3,7 +3,8 @@ export type UserRole =
   | "ADMIN"
   | "TEACHER"
   | "EMPLOYEE"
-  | "STUDENT";
+  | "STUDENT"
+  | "PARENT";
 
 export type PublicUser = {
   id: string;
@@ -13,6 +14,8 @@ export type PublicUser = {
   role: UserRole;
   schoolId: string | null;
   isActive: boolean;
+  /** Sub-admin permission keys; empty (or missing) means full access for ADMIN. */
+  permissions?: string[];
 };
 
 export type AuthResponse = {
@@ -40,6 +43,8 @@ export function dashboardPathForRole(role: UserRole): string {
       return "/dashboard/employee";
     case "STUDENT":
       return "/dashboard/student";
+    case "PARENT":
+      return "/dashboard/parent";
     default:
       return "/dashboard";
   }

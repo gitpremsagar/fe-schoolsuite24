@@ -34,6 +34,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { feeReportsApi } from "@/lib/api/features";
+import { printReceipt } from "@/lib/documents";
 import { schoolApi } from "@/lib/api/school";
 import { errorMessage, isSubscriptionInactive } from "@/lib/api/subscription";
 import { cn } from "@/lib/utils";
@@ -302,6 +304,7 @@ export default function EventFeeRegisterPage() {
   const [editNotes, setEditNotes] = useState("");
   const [editError, setEditError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [printingReceipt, setPrintingReceipt] = useState(false);
 
   const handleErr = useCallback(
     (err: unknown, fallback: string) => {
@@ -492,6 +495,21 @@ export default function EventFeeRegisterPage() {
     }
     setSortKey(key);
     setSortDirection("asc");
+  }
+
+  async function printEventReceipt() {
+    const paymentId = editor?.payment.paymentId;
+    if (!paymentId) return;
+    setPrintingReceipt(true);
+    setEditError("");
+    try {
+      const { receipt } = await feeReportsApi.eventReceipt(paymentId);
+      await printReceipt(receipt);
+    } catch (err) {
+      setEditError(errorMessage(err, "Failed to open receipt"));
+    } finally {
+      setPrintingReceipt(false);
+    }
   }
 
   function startEditing() {
@@ -914,6 +932,17 @@ export default function EventFeeRegisterPage() {
                 >
                   Close
                 </Button>
+                {editor?.payment.paymentId &&
+                editor.payment.amountPaid > 0 ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={printingReceipt}
+                    onClick={() => void printEventReceipt()}
+                  >
+                    {printingReceipt ? "Opening..." : "Print receipt"}
+                  </Button>
+                ) : null}
                 <Button
                   type="button"
                   onClick={startEditing}

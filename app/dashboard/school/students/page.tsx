@@ -557,6 +557,9 @@ export default function StudentsPage() {
                 placeholder="Search by name..."
               />
             </div>
+            <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school/data")}>
+              Import with preview
+            </Button>
             <Button
               type="button"
               variant="outline"

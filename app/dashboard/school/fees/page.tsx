@@ -8,7 +8,10 @@ import {
   ArrowUpDown,
   FileText,
   Pencil,
+  Printer,
 } from "lucide-react";
+import { feeReportsApi } from "@/lib/api/features";
+import { printReceipt } from "@/lib/documents";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { StudentEditSheet } from "@/components/students/student-edit-sheet";
 import { Button } from "@/components/ui/button";
@@ -516,6 +519,7 @@ function FeesPageContent() {
   const [editPaidAt, setEditPaidAt] = useState(todayInput());
   const [editNotes, setEditNotes] = useState("");
   const [editHasPhysicalReceipt, setEditHasPhysicalReceipt] = useState(false);
+  const [printingReceiptId, setPrintingReceiptId] = useState<string | null>(null);
   const [receiptSavingKey, setReceiptSavingKey] = useState<string | null>(null);
   const [cellTip, setCellTip] = useState<{
     text: string;
@@ -897,6 +901,19 @@ function FeesPageContent() {
         };
       }),
     );
+  }
+
+  async function printCellReceipt(paymentId: string) {
+    setPrintingReceiptId(paymentId);
+    setError("");
+    try {
+      const { receipt } = await feeReportsApi.receipt(paymentId);
+      await printReceipt(receipt);
+    } catch (err) {
+      handleErr(err, "Failed to open receipt");
+    } finally {
+      setPrintingReceiptId(null);
+    }
   }
 
   async function togglePhysicalReceipt(
@@ -1566,6 +1583,22 @@ function FeesPageContent() {
                                     )}, ${monthYearLabel(mo.year, mo.month)}`}
                                   />
                                 </label>
+                              ) : null}
+                              {cell.paymentId != null &&
+                              (cell.status === "PAID" ||
+                                cell.status === "PARTIAL") ? (
+                                <button
+                                  type="button"
+                                  title="Print receipt"
+                                  aria-label={`Print receipt for ${str(s.name)}, ${monthYearLabel(mo.year, mo.month)}`}
+                                  disabled={printingReceiptId === cell.paymentId}
+                                  onClick={() =>
+                                    void printCellReceipt(cell.paymentId!)
+                                  }
+                                  className="absolute left-1 top-1 z-10 inline-flex h-4 w-4 items-center justify-center rounded bg-white/90 shadow-sm ring-1 ring-black/10 disabled:opacity-60"
+                                >
+                                  <Printer className="h-3 w-3 text-slate-700" />
+                                </button>
                               ) : null}
                             </td>
                           );

@@ -31,6 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PermissionPicker } from "@/components/staff/permission-picker";
 import { schoolApi } from "@/lib/api/school";
 import { errorMessage, isSubscriptionInactive } from "@/lib/api/subscription";
 import { formatClassLabel } from "@/lib/class-levels";
@@ -163,6 +164,7 @@ export default function StaffPage() {
     expectedPunchInTime: "",
     expectedPunchOutTime: "",
   });
+  const [permissions, setPermissions] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   const handleErr = useCallback(
@@ -204,11 +206,16 @@ export default function StaffPage() {
 
   async function onCreate(e: React.FormEvent) {
     e.preventDefault();
+    if (form.staffType === "ADMIN" && permissions.length === 0) {
+      setError("Select at least one permission for the sub-admin.");
+      return;
+    }
     setSaving(true);
     setError("");
     setMessage("");
     try {
       await schoolApi.staff.create({
+        ...(form.staffType === "ADMIN" ? { permissions } : {}),
         name: form.name,
         email: form.email,
         password: form.password,
@@ -230,6 +237,7 @@ export default function StaffPage() {
           : {}),
       });
       setMessage("Staff member created.");
+      setPermissions([]);
       setForm((p) => ({
         ...p,
         name: "",
@@ -347,9 +355,16 @@ export default function StaffPage() {
                     <SelectContent>
                       <SelectItem value="TEACHER">Teacher</SelectItem>
                       <SelectItem value="EMPLOYEE">Employee</SelectItem>
+                      <SelectItem value="ADMIN">Sub-admin (limited access)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
+                {form.staffType === "ADMIN" ? (
+                  <div className="space-y-1 md:col-span-2">
+                    <Label>Permissions (what this admin can access)</Label>
+                    <PermissionPicker value={permissions} onChange={setPermissions} />
+                  </div>
+                ) : null}
                 <div className="space-y-1">
                   <Label>Employee code</Label>
                   <Input

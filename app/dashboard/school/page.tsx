@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { OnboardingCard } from "@/components/onboarding/onboarding-card";
 import { schoolApi } from "@/lib/api/school";
 import { errorMessage, isSubscriptionInactive } from "@/lib/api/subscription";
 import { formatMoney } from "@/lib/types";
@@ -90,6 +91,8 @@ export default function SchoolDashboardPage() {
         </div>
 
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
+
+        <OnboardingCard />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((c) => (

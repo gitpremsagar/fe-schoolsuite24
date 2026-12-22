@@ -71,10 +71,13 @@ function LoginPageContent() {
           ) : null}
           <form className="space-y-4" onSubmit={onSubmit}>
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Email or phone number</Label>
               <Input
                 id="email"
-                type="email"
+                type="text"
+                inputMode="email"
+                autoComplete="username"
+                placeholder="you@example.com or 9876543210"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -107,6 +110,15 @@ function LoginPageContent() {
             New school owner?{" "}
             <Link href="/register" className="underline">
               Start free trial
+            </Link>
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            <Link href="/privacy" className="underline">
+              Privacy
+            </Link>{" "}
+            ·{" "}
+            <Link href="/terms" className="underline">
+              Terms
             </Link>
           </p>
         </CardContent>
